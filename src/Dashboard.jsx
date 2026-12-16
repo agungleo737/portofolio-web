@@ -564,13 +564,13 @@ function Dashboard() {
           backgroundImage: 'radial-gradient(circle, rgba(255,255,255,0.05) 1px, transparent 1px)',
           backgroundSize: '20px 20px'}}/>
 
-        {/* foto */}
-        <div className="w-full md:w-auto flex justify-center items-center shrink-0 relative z-10 min-w-55 md:min-w-75">
+       {/* foto */}
+        <div className="w-full md:w-auto flex justify-center items-center shrink-0 relative z-10 min-w-60 md:min-w-90">
           {/* bintang */}
           {karakterBintang.map((b, i) => (
             <Bintang key={`kar-star-${i}`} {...b} desktopOnly={i % 2 === 1} twinkle />
           ))}
-          <img src={karakter} alt="foto gw" className="h-64 md:h-80 w-auto object-contain px-4 md:px-6 drop-shadow-[0_0_15px_rgba(255,255,255,0.1)] relative z-10"/>
+          <img src={karakter} alt="foto gw" className="h-72 md:h-112 w-auto object-contain px-2 md:px-4 drop-shadow-[0_0_15px_rgba(255,255,255,0.1)] relative z-10"/>
         </div>
         <div className="flex-1 w-full text-white font-['poppins'] flex flex-col justify-center gap-4 relative z-10">
           <div>
