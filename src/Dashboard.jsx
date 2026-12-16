@@ -38,7 +38,7 @@ import burpsuiteIcon from './assets/burpsuite.jpeg'
 import pytorchIcon from './assets/pytorch.png'
 import nmapIcon from './assets/nmap.png'
 import wazuhIcon from './assets/wazuh.png'
-import fail2banIcon from './assets/Faill2ban.png'
+import fail2banIcon from './assets/Fail2ban.png'
 
 // data
 const nama = 'Leo Agung Christian'
