@@ -19,7 +19,6 @@ import cssIcon from './assets/css.png'
 import jsIcon from './assets/javascript.png'
 import reactIcon from './assets/react.png'
 import tailwindIcon from './assets/tailwind.png'
-import androidIcon from './assets/android.png'
 import phpIcon from './assets/php.png'
 import laravelIcon from './assets/laravel.png'
 import pythonIcon from './assets/python.png'
@@ -38,6 +37,8 @@ import wiresharkIcon from './assets/wireshark.png'
 import burpsuiteIcon from './assets/burpsuite.jpeg'
 import pytorchIcon from './assets/pytorch.png'
 import nmapIcon from './assets/nmap.png'
+import wazuhIcon from './assets/wazuh.png'
+import fail2banIcon from './assets/Faill2ban.png'
 
 // data
 const nama = 'Leo Agung Christian'
@@ -74,12 +75,13 @@ const aiSkills = [
 
 const tambahanSkills = [
   { nama: 'Linux', icon: linuxIcon },
-  { nama: 'Android Studio', icon: androidIcon },
   { nama: 'VS Code', icon: vscodeIcon },
   { nama: 'nmap', icon: nmapIcon },
   { nama: 'Wireshark', icon: wiresharkIcon },
   { nama: 'Burp Suite', icon: burpsuiteIcon },
   { nama: 'Metasploit', icon: metasploitIcon },
+  { nama: 'Wazuh', icon: wazuhIcon },
+  { nama: 'Fail2Ban', icon: fail2banIcon },
 ];
 
 const bintangPositions = [
@@ -574,29 +576,36 @@ function Dashboard() {
           <div>
             <p className="text-white/50 text-xs font-mono tracking-[0.3em] uppercase mb-1">— Pengalaman</p>
             <div className="w-32 h-px bg-linear-to-r from-white via-white/40 to-transparent mb-3"></div>
-            <h3 className="text-2xl md:text-3xl font-black tracking-tight text-white">Aplikasi E-Commerce & Chatbot AI</h3>
+            <h3 className="text-2xl md:text-3xl font-black tracking-tight text-white">Cyber AI & Keamanan Web</h3>
           </div>
           <div className="space-y-4 text-sm md:text-base text-white/80">
             <div className="flex items-start gap-3 bg-white/5 p-3 rounded-2xl border border-white/5 hover:border-white/10 transition-colors duration-200">
               <span className="text-amber-500 mt-1 shrink-0">✦</span>
               <p>
-                <strong className="text-white">Full-Stack Web & Mobile:</strong> Mengembangkan aplikasi e-commerce menggunakan <span className="text-amber-400 font-medium">XML & Java</span> yang terintegrasi dengan <span className="text-amber-400 font-medium">Laravel</span> sebagai backend serta <span className="text-amber-400 font-medium">MariaDB</span> untuk manajemen databasenya.
+                <strong className="text-white">Noctua — AI Web Security Agent:</strong> Membuat agen AI berbasis <span className="text-amber-400 font-medium">Python & LLM</span> untuk pengecekan celah keamanan web otomatis (XSS, SQL Injection, Command Injection), dilengkapi <span className="text-amber-400 font-medium">policy engine</span> serta integrasi <span className="text-amber-400 font-medium">Nmap, Nuclei, & SQLMap</span>.
               </p>
             </div>
             <div className="flex items-start gap-3 bg-white/5 p-3 rounded-2xl border border-white/5 hover:border-white/10 transition-colors duration-200">
               <span className="text-amber-500 mt-1 shrink-0">✦</span>
               <p>
-                <strong className="text-white">AI Integration:</strong> Merancang dan mengimplementasikan sistem <span className="text-amber-400 font-medium">Chatbot AI</span> cerdas yang berfungsi untuk mengotomasi pencarian serta penyajian informasi secara interaktif.
+                <strong className="text-white">Deteksi DoS/DDoS (Machine Learning):</strong> Membangun pipeline Machine Learning dengan <span className="text-amber-400 font-medium">Python & LightGBM</span> pada lebih dari 1 juta data trafik jaringan (CIC-IoT-2023) dengan hasil deteksi <span className="text-amber-400 font-medium">99,99%</span> dan false alarm rendah (0,0136%).
+              </p>
+            </div>
+            <div className="flex items-start gap-3 bg-white/5 p-3 rounded-2xl border border-white/5 hover:border-white/10 transition-colors duration-200">
+              <span className="text-amber-500 mt-1 shrink-0">✦</span>
+              <p>
+                <strong className="text-white">Versi Kopi — Secure POS & Web App:</strong> Mengembangkan aplikasi kasir & manajemen stok real-time menggunakan <span className="text-amber-400 font-medium">Laravel, React, & Tailwind CSS</span> dengan fitur keamanan seperti autentikasi Sanctum, <span className="text-amber-400 font-medium">rate limiting</span>, dan validasi input anti-XSS.
               </p>
             </div>
           </div>
 
           {/* tags */}
           <div className="pt-3 border-t border-white/10 flex flex-wrap gap-2 text-[10px] font-mono text-white/60">
-            <span className="bg-white/10 px-2.5 py-1 rounded-full border border-white/10">ANDROID JAVA</span>
-            <span className="bg-white/10 px-2.5 py-1 rounded-full border border-white/10">LARAVEL API</span>
-            <span className="bg-white/10 px-2.5 py-1 rounded-full border border-white/10">MARIADB</span>
-            <span className="bg-white/10 px-2.5 py-1 rounded-full border border-white/10">INTELLIGENT SYSTEM</span>
+            <span className="bg-white/10 px-2.5 py-1 rounded-full border border-white/10">CYBER AI</span>
+            <span className="bg-white/10 px-2.5 py-1 rounded-full border border-white/10">PYTHON & LLM</span>
+            <span className="bg-white/10 px-2.5 py-1 rounded-full border border-white/10">LIGHTGBM</span>
+            <span className="bg-white/10 px-2.5 py-1 rounded-full border border-white/10">WEB SECURITY</span>
+            <span className="bg-white/10 px-2.5 py-1 rounded-full border border-white/10">LARAVEL & REACT</span>
           </div>
         </div>
       </div>
