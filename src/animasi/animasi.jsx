@@ -6,8 +6,8 @@ const KucingAnimasi = () => {
       <style>{`
         .wajah-petualang-cont {
           position: relative;
-          height: 180px;
-          width: 120px;
+          height: 100%;
+          width: 110px;
           overflow: hidden;
           background: transparent;
         }
@@ -15,34 +15,32 @@ const KucingAnimasi = () => {
         .wajah-wajah {
           position: absolute;
           top: 0;
-          left: 20px;
-          height: 90px;
-          width: 100px;
+          left: 8px;
+          height: 92px;
+          width: 96px;
           background-image: url(${kucing});
           background-size: contain;
           background-repeat: no-repeat;
           background-position: center;
-          animation: kucing-jatuh 4.5s ease-in-out infinite;
+          animation: kucing-jatuh 4.6s ease-in-out infinite;
         }
 
         @keyframes kucing-jatuh {
-          0%   { transform: translate(0px, -100px); opacity: 1; }
-          15%  { transform: translate(0px, 60px);    opacity: 1; }
-          17%  { transform: translate(-3px, 60px); }
-          19%  { transform: translate(3px, 60px); }
-          21%  { transform: translate(-3px, 60px); }
-          23%  { transform: translate(3px, 60px); }
-          25%  { transform: translate(-3px, 60px); }
-          27%  { transform: translate(3px, 60px); }
-          29%  { transform: translate(-3px, 60px); }
-          31%  { transform: translate(3px, 60px); }
-          33%  { transform: translate(-3px, 60px); }
-          35%  { transform: translate(3px, 60px); }
-          37%  { transform: translate(0px, 60px); }
-          55%  { transform: translate(0px, 220px); opacity: 1; }
-          56%  { opacity: 0; }
-          95%  { transform: translate(0px, -100px); opacity: 0; }
-          100% { transform: translate(0px, -100px); opacity: 1; }
+          0%   { transform: translate(0px, -110px); opacity: 1; }
+          18%  { transform: translate(0px, 140px);  opacity: 1; }
+          20%  { transform: translate(-3px, 140px); }
+          22%  { transform: translate(3px, 140px); }
+          24%  { transform: translate(-3px, 140px); }
+          26%  { transform: translate(3px, 140px); }
+          28%  { transform: translate(-3px, 140px); }
+          30%  { transform: translate(3px, 140px); }
+          32%  { transform: translate(-3px, 140px); }
+          34%  { transform: translate(3px, 140px); }
+          36%  { transform: translate(0px, 140px); }
+          58%  { transform: translate(0px, 320px); opacity: 1; }
+          60%  { opacity: 0; }
+          95%  { transform: translate(0px, -110px); opacity: 0; }
+          100% { transform: translate(0px, -110px); opacity: 1; }
         }
       `}</style>
 

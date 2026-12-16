@@ -33,7 +33,9 @@ export default function ChatBot() {
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [face, setFace] = useState(0);
-  const [pos, setPos] = useState({ x: 40, y: 40 });
+  const [warping, setWarping] = useState(false);
+  const [pos, setPos] = useState({ x: 40, y: 140 });
+  const sideRef = useRef("right");
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const [chatSessions, setChatSessions] = useState([]);
@@ -52,19 +54,23 @@ export default function ChatBot() {
 
   function mulaiDrag(e) {
     if (window.innerWidth < 768) return;
-    const p = panelPos ?? { x: window.innerWidth - 780, y: window.innerHeight - 630 };
-    const clientX = e.clientX || (e.touches && e.touches[0].clientX);
-    const clientY = e.clientY || (e.touches && e.touches[0].clientY);
-    if (!clientX || !clientY) return;
+    const p = panelPos ?? { x: Math.max(12, window.innerWidth - 780), y: Math.max(12, window.innerHeight - 630) };
+    const clientX = e.clientX ?? (e.touches && e.touches[0].clientX);
+    const clientY = e.clientY ?? (e.touches && e.touches[0].clientY);
+    if (clientX == null || clientY == null) return;
     drag.current = { active: true, dx: clientX - p.x, dy: clientY - p.y };
   }
   useEffect(() => {
     const geser = (e) => {
       if (!drag.current.active) return;
-      const clientX = e.clientX || (e.touches && e.touches[0].clientX);
-      const clientY = e.clientY || (e.touches && e.touches[0].clientY);
-      if (!clientX || !clientY) return;
-      setPanelPos({ x: clientX - drag.current.dx, y: clientY - drag.current.dy });
+      const clientX = e.clientX ?? (e.touches && e.touches[0].clientX);
+      const clientY = e.clientY ?? (e.touches && e.touches[0].clientY);
+      if (clientX == null || clientY == null) return;
+      const panelW = Math.min(768, window.innerWidth - 24);
+      const panelH = Math.min(608, window.innerHeight - 24);
+      const nextX = Math.min(Math.max(12, clientX - drag.current.dx), Math.max(12, window.innerWidth - panelW - 12));
+      const nextY = Math.min(Math.max(12, clientY - drag.current.dy), Math.max(12, window.innerHeight - panelH - 12));
+      setPanelPos({ x: nextX, y: nextY });
     };
     const lepas = () => (drag.current.active = false);
     
@@ -150,26 +156,62 @@ export default function ChatBot() {
     loadInitialSessions();
   }, []);
 
-  // Gerak random kucing
+  // gerak kucing kanan-kiri layar
   useEffect(() => {
     if (open) return;
-    const pindah = () => {
+    let warpTimeout;
+
+    const hitungPosisi = (sisi) => {
       const W = window.innerWidth;
       const H = window.innerHeight;
-      const kucing = 144;
-      const kiri = W * 0.1 - kucing;
-      const kanan = W * 0.9;
-      const diKanan = Math.random() < 0.5;
-      const x = diKanan
-        ? kanan + Math.random() * (W - kanan - kucing)
-        : Math.max(10, Math.random() * kiri);
-      const y = 20 + Math.random() * (H - kucing - 40);
-      setPos({ x, y });
-      setFace(Math.floor(Math.random() * WAJAH.length));
+      const kucing = W < 768 ? 96 : 144;
+      const margin = W < 768 ? 2 : -4;
+
+      if (W < 1024) {
+        const x = sisi === "right" ? Math.max(2, W - kucing - 2) : 2;
+        const y = Math.max(92, H - kucing - 8 - Math.random() * 50);
+        return { x, y };
+      }
+
+      const x = sisi === "right" ? W - kucing - margin : margin;
+      const y = 84 + Math.random() * Math.max(60, H - kucing - 100);
+      return { x, y };
     };
-    pindah();
-    const timer = setInterval(pindah, 7000);
-    return () => clearInterval(timer);
+
+    const pindah = (instant = false) => {
+      const gantiSisi = !instant && Math.random() < 0.45;
+      const nextSide = gantiSisi
+        ? sideRef.current === "right" ? "left" : "right"
+        : sideRef.current;
+
+      const nextFace = Math.floor(Math.random() * WAJAH.length);
+
+      if (gantiSisi) {
+        // teleport kilau saat pindah sisi biar tidak melintas tengah
+        setWarping(true);
+        clearTimeout(warpTimeout);
+        warpTimeout = setTimeout(() => {
+          sideRef.current = nextSide;
+          setPos(hitungPosisi(nextSide));
+          setFace(nextFace);
+          setWarping(false);
+        }, 280);
+      } else {
+        sideRef.current = nextSide;
+        setPos(hitungPosisi(nextSide));
+        setFace(nextFace);
+      }
+    };
+
+    pindah(true);
+    const timer = setInterval(() => pindah(false), 5200);
+    const onResize = () => setPos(hitungPosisi(sideRef.current));
+    window.addEventListener("resize", onResize);
+    return () => {
+      clearInterval(timer);
+      clearTimeout(warpTimeout);
+      window.removeEventListener("resize", onResize);
+    };
   }, [open]);
 
   // Kirim Pesan
@@ -269,20 +311,62 @@ export default function ChatBot() {
 
   return (
     <>
-      {/* Kucing */}
+      {/* kucing chatbot */}
       {!open && (
         <button
+          type="button"
+          draggable={false}
+          onDragStart={(e) => e.preventDefault()}
           onClick={() => setOpen(true)}
-          className="fixed z-[100] w-36 h-36 transition-[left,top] duration-[2500ms] ease-in-out hover:scale-110 touch-none"
-          style={{ left: pos.x, top: pos.y }}>
-          <img src={WAJAH[face]} alt="Twinkle" className="w-full h-full object-contain drop-shadow-lg animate-float-bob animate-face-pop"/>
+          title="Chat dengan Twinkle"
+          aria-label="Buka chatbot Twinkle"
+          className="group fixed top-0 left-0 z-[100] w-24 h-24 md:w-36 md:h-36 touch-none select-none cursor-pointer will-change-transform"
+          style={{
+            transform: `translate3d(${pos.x}px, ${pos.y}px, 0)`,
+            transition: warping
+              ? "none"
+              : "transform 1900ms cubic-bezier(0.22, 1, 0.36, 1)",
+          }}>
+          {/* label hover */}
+          <span className="hidden md:block absolute top-4 left-1/2 -translate-x-1/2 bg-black text-amber-400 text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full whitespace-nowrap opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 shadow-md border border-amber-400/35 pointer-events-none z-10">
+            Tanya Twinkle ✦
+          </span>
+
+          {/* kilau bintang */}
+          <span className="animate-spark-orbit absolute top-7 right-3.5 text-amber-400 text-xs pointer-events-none select-none z-10">✦</span>
+          <span className="animate-spark-orbit absolute bottom-11 left-3 text-amber-400/90 text-[11px] pointer-events-none select-none z-10" style={{ animationDelay: "0.9s" }}>✦</span>
+          <span className="animate-spark-orbit absolute top-11 left-3.5 text-amber-300/80 text-[9px] pointer-events-none select-none z-10" style={{ animationDelay: "1.7s" }}>✦</span>
+
+          {/* animasi melayang & teleport */}
+          <div
+            className="w-full h-full animate-float-bob transition-all duration-300 ease-out group-hover:scale-110 group-active:scale-95"
+            style={{
+              opacity: warping ? 0 : 1,
+              transform: warping ? "scale(0.35) rotate(16deg)" : undefined,
+            }}
+          >
+            <img
+              key={face}
+              src={WAJAH[face]}
+              alt="Twinkle"
+              draggable={false}
+              onDragStart={(e) => e.preventDefault()}
+              className="w-full h-full object-contain scale-115 drop-shadow-[0_10px_14px_rgba(0,0,0,0.22)] animate-face-pop select-none pointer-events-none"
+            />
+          </div>
+
+          {/* bayangan */}
+          <span
+            className="animate-float-shadow block mx-auto -mt-8 md:-mt-9 w-12 md:w-18 h-2 rounded-full bg-black/25 blur-[2px] pointer-events-none transition-opacity duration-200"
+            style={{ opacity: warping ? 0 : undefined }}
+          />
         </button>
       )}
 
       {/* panel */}
       {open && (
         <div
-          className="fixed right-3 bottom-3 left-3 h-[85vh] ml-auto md:left-auto md:w-[48rem] md:h-[38rem] bg-white rounded-2xl shadow-2xl border border-gray-300 flex overflow-hidden z-[100] font-['poppins']"
+          className="animate-panel-in fixed right-3 bottom-3 left-3 h-[84vh] ml-auto md:left-auto md:w-[46rem] md:h-[37rem] bg-white rounded-3xl shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] border-2 border-black flex overflow-hidden z-[100] font-['poppins']"
           style={
             panelPos && window.innerWidth >= 768
               ? { left: panelPos.x, top: panelPos.y, right: "auto", bottom: "auto" }
@@ -290,26 +374,30 @@ export default function ChatBot() {
           }>
           
           {/* Sidebar */}
-          <div className={`${sidebarOpen ? 'translate-x-0' : '-translate-x-full'} md:translate-x-0 flex flex-col w-4/5 md:w-1/3 bg-[#1e1f22] text-white border-r border-gray-800 absolute md:relative z-30 h-full transition-transform duration-300 ease-in-out`}>
-            <div className="p-4 flex items-center justify-between">
+          <div className={`${sidebarOpen ? 'translate-x-0' : '-translate-x-full'} md:translate-x-0 flex flex-col w-4/5 md:w-[32%] bg-[#0d0d0f] text-white border-r border-white/10 absolute md:relative z-30 h-full transition-transform duration-300 ease-in-out`}>
+            <div className="p-4 flex items-center justify-between border-b border-white/10">
               <button 
                 type="button"
                 onClick={createNewChat} 
                 onTouchEnd={createNewChat}
-                className="flex items-center justify-center gap-2 w-full bg-[#2b2d31] hover:bg-[#383a40] active:bg-[#404249] text-sm py-2.5 px-4 rounded-xl transition-colors cursor-pointer touch-manipulation">
-                <span className="text-xl leading-none mb-0.5">+</span> New chat
+                className="flex items-center justify-center gap-2 w-full bg-white/10 hover:bg-white/15 active:bg-white/20 border border-white/10 text-xs font-semibold py-2.5 px-4 rounded-xl transition-colors cursor-pointer touch-manipulation">
+                <span className="text-amber-400 text-base leading-none">+</span> Chat Baru
               </button>
-              <button type="button" onClick={() => setSidebarOpen(false)} className="md:hidden text-gray-400 p-2 ml-1">✕</button>
+              <button type="button" onClick={() => setSidebarOpen(false)} className="md:hidden text-white/50 hover:text-white p-2 ml-1">✕</button>
             </div>
             
-            <div className="flex-1 overflow-y-auto px-3 py-2">
-              <p className="text-xs text-gray-400 font-semibold px-2 mb-2">Terbaru</p>
+            <div className="flex-1 overflow-y-auto px-3 py-3">
+              <p className="text-[10px] font-mono tracking-widest uppercase text-white/40 px-2 mb-2">Riwayat</p>
               {chatSessions.map(session => (
                 <button 
                   key={session.id}
                   type="button"
                   onClick={() => pilihSesi(session.id)}
-                  className={`w-full text-left text-sm py-2.5 px-3 rounded-lg truncate transition-colors my-0.5 cursor-pointer ${activeSessionId === session.id ? 'bg-[#3f4147] text-white font-medium' : 'text-gray-300 hover:bg-[#2b2d31]'}`}>
+                  className={`w-full text-left text-xs py-2.5 px-3 rounded-xl truncate transition-colors my-0.5 cursor-pointer ${
+                    activeSessionId === session.id
+                      ? 'bg-white/15 text-amber-400 font-semibold border border-amber-400/25'
+                      : 'text-white/70 hover:bg-white/8 hover:text-white'
+                  }`}>
                   {session.title || "New Chat"}
                 </button>
               ))}
@@ -317,36 +405,52 @@ export default function ChatBot() {
           </div>
 
           {/* Area Chat */}
-          <div className="flex-1 flex flex-col w-full relative z-10 bg-gray-50 h-full">
+          <div className="flex-1 flex flex-col w-full relative z-10 bg-[#fafafa] h-full">
             {sidebarOpen && <div className="absolute inset-0 bg-black/50 md:hidden z-20" onClick={() => setSidebarOpen(false)}></div>}
 
             {/* header */}
-            <div onMouseDown={mulaiDrag} className="bg-black text-white px-4 py-3.5 flex items-center justify-between cursor-move select-none shrink-0 z-10">
+            <div onMouseDown={mulaiDrag} className="bg-black text-white px-4 py-3 flex items-center justify-between cursor-move select-none shrink-0 z-10 border-b border-white/10">
               <div className="flex items-center gap-3">
-                <button type="button" onClick={() => setSidebarOpen(!sidebarOpen)} className="md:hidden bg-white/10 px-2.5 py-1 rounded-lg text-white text-xs font-medium flex items-center gap-1.5">
+                <button type="button" onClick={() => setSidebarOpen(!sidebarOpen)} className="md:hidden bg-white/10 px-2.5 py-1.5 rounded-lg text-white text-xs font-medium flex items-center gap-1.5">
                   <span>☰</span>
                   <span>Histori</span>
                 </button>
-                <div>
-                  <p className="font-bold leading-tight">Twinkle</p>
-                  <p className="text-white/50 text-[10px] md:text-xs">Asisten Leo</p>
+                <div className="flex items-center gap-2.5">
+                  <div className="relative w-9 h-9 rounded-xl bg-white/10 border border-white/15 p-1 flex items-center justify-center shrink-0">
+                    <img src={WAJAH[face]} alt="Twinkle" draggable={false} className="w-full h-full object-contain select-none pointer-events-none" />
+                    <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-amber-400 border-2 border-black" />
+                  </div>
+                  <div>
+                    <p className="font-bold text-sm leading-tight flex items-center gap-1.5">
+                      Twinkle <span className="text-amber-400 text-[10px]">✦</span>
+                    </p>
+                    <p className="text-white/50 text-[10px] font-mono">Asisten AI Leo</p>
+                  </div>
                 </div>
               </div>
-              <button type="button" onClick={() => setOpen(false)} className="text-gray-400 hover:text-white p-1" aria-label="Tutup">✕</button>
+              <button type="button" onClick={() => setOpen(false)} className="w-8 h-8 rounded-lg hover:bg-white/10 text-white/60 hover:text-white flex items-center justify-center transition-colors cursor-pointer" aria-label="Tutup">✕</button>
             </div>
 
             {/* isi chat */}
-            <div className="flex-1 overflow-y-auto p-4 space-y-4">
+            <div className="flex-1 overflow-y-auto p-4 space-y-3.5">
               {messages.length === 0 && (
-                <div className="flex flex-col items-center justify-center h-full text-gray-400 opacity-70 text-center px-4">
-                   <p className="text-sm">Tanya apa aja tentang Leo 👋</p>
+                <div className="flex flex-col items-center justify-center h-full text-center px-4 gap-3">
+                  <img src={senang} alt="Twinkle" draggable={false} className="w-22 h-22 object-contain opacity-90 animate-float-bob select-none pointer-events-none" />
+                  <div>
+                    <p className="text-sm font-bold text-black">Halo! Aku Twinkle ✦</p>
+                    <p className="text-xs text-black/50 mt-1">Tanya apa aja tentang Leo, skill, atau pengalamannya.</p>
+                  </div>
                 </div>
               )}
 
               {messages.map((m, i) => (
                 <div key={i} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
-                  <div className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed break-words ${m.role === "user" ? "bg-black text-white rounded-br-none" : "bg-white border border-gray-200 text-gray-800 rounded-bl-none shadow-sm"}`}>
-                    {m.text === "" && loading ? <span className="animate-pulse">Mengetik...</span> : m.text}
+                  <div className={`max-w-[84%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed break-words ${
+                    m.role === "user"
+                      ? "bg-black text-white rounded-br-sm shadow-sm"
+                      : "bg-white border border-black/10 text-zinc-800 rounded-bl-sm shadow-sm"
+                  }`}>
+                    {m.text === "" && loading ? <span className="animate-pulse text-black/50">Mengetik...</span> : m.text}
                   </div>
                 </div>
               ))}
@@ -354,13 +458,13 @@ export default function ChatBot() {
             </div>
 
             {/* input form */}
-            <form onSubmit={kirimPesan} className="p-3 bg-white border-t border-gray-200 flex gap-2 shrink-0 z-10">
+            <form onSubmit={kirimPesan} className="p-3 bg-white border-t border-black/10 flex gap-2 shrink-0 z-10">
               <input
                 type="text"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder="Ketik pertanyaan..."
-                className="flex-1 min-w-0 border border-gray-300 rounded-full px-4 py-2.5 text-sm outline-none focus:border-black transition-colors"/>
+                placeholder="Ketik pertanyaan buat Twinkle..."
+                className="flex-1 min-w-0 bg-zinc-50 border border-black/15 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-black focus:bg-white transition-colors"/>
               <button
                 type="submit"
                 disabled={loading || !input.trim()}
@@ -369,7 +473,7 @@ export default function ChatBot() {
                   e.preventDefault();
                   kirimPesan(e);
                 }}
-                className="bg-black text-white rounded-full px-5 py-2.5 text-sm font-semibold hover:bg-gray-800 active:bg-gray-900 disabled:bg-gray-300 transition-colors shrink-0 cursor-pointer touch-manipulation">
+                className="bg-black text-white rounded-xl px-5 py-2.5 text-xs font-semibold hover:bg-zinc-800 active:scale-95 disabled:bg-zinc-300 transition-all shrink-0 cursor-pointer touch-manipulation">
                 Kirim
               </button>
             </form>
